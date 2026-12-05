@@ -7,7 +7,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=data/vote.db";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=storage/vote.db";
 builder.Services.AddDbContext<VoteDbContext>(options => options.UseSqlite(connectionString));
 
 builder.Services.AddCors(options =>
@@ -19,7 +19,7 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // Tự tạo thư mục lưu SQLite và khởi tạo bảng khi chạy trên Windows hoặc Linux/Docker
-Directory.CreateDirectory("data");
+Directory.CreateDirectory("storage");
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<VoteDbContext>();

@@ -6,7 +6,7 @@ services:
     container_name: amd201-poll-service
     restart: unless-stopped
     volumes:
-      - ./docker-data/poll:/app/data
+      - ./docker-data/poll:/app/storage
     networks:
       - pollnet
 
@@ -17,7 +17,7 @@ services:
     container_name: amd201-vote-service
     restart: unless-stopped
     volumes:
-      - ./docker-data/vote:/app/data
+      - ./docker-data/vote:/app/storage
     networks:
       - pollnet
 

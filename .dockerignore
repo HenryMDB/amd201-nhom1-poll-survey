@@ -1,7 +1,7 @@
 **/bin/
 **/obj/
 **/.vs/
-**/data/
+**/storage/
 docker-data/
 .git/
 *.db

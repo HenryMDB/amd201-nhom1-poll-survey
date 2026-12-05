@@ -9,7 +9,7 @@ obj/
 publish/
 
 # SQLite local & Docker runtime data
-**/data/
+**/storage/
 docker-data/
 *.db
 *.db-shm
