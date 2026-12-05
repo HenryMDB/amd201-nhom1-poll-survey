@@ -1,0 +1,40 @@
+using Ocelot.Cache.CacheManager;
+using Ocelot.DependencyInjection;
+using Ocelot.Middleware;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration
+    .AddJsonFile("ocelot.json", optional: false, reloadOnChange: true)
+    .AddJsonFile($"ocelot.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true);
+
+builder.Services
+    .AddOcelot(builder.Configuration)
+    .AddCacheManager(x => x.WithDictionaryHandle());
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+        policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
+});
+
+var app = builder.Build();
+
+app.UseCors();
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "ok",
+    service = "OcelotGateway",
+    environment = app.Environment.EnvironmentName
+}));
+
+// Chỉ định tuyến các request /gateway/* qua Ocelot để không ảnh hưởng giao diện Frontend tĩnh ở /
+app.MapWhen(ctx => ctx.Request.Path.StartsWithSegments("/gateway"), branch =>
+{
+    branch.UseOcelot().Wait();
+});
+
+app.Run();

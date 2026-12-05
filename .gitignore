@@ -1,0 +1,22 @@
+# Visual Studio & .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+publish/
+
+# SQLite local & Docker runtime data
+**/data/
+docker-data/
+*.db
+*.db-shm
+*.db-wal
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

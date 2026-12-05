@@ -1,0 +1,98 @@
+{
+  "Routes": [
+    {
+      "UpstreamPathTemplate": "/gateway/surveys",
+      "UpstreamHttpMethod": [ "Get" ],
+      "DownstreamPathTemplate": "/api/surveys",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "poll-service",
+          "Port": 8080
+        }
+      ],
+      "RateLimitOptions": {
+        "ClientWhitelist": [],
+        "EnableRateLimiting": true,
+        "Period": "5s",
+        "PeriodTimespan": 5,
+        "Limit": 15,
+        "QuotaExceededMessage": "Too Many Requests (Ocelot Rate Limit)",
+        "HttpStatusCode": 429
+      },
+      "FileCacheOptions": {
+        "TtlSeconds": 3,
+        "Region": "surveys-cache"
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/gateway/surveys",
+      "UpstreamHttpMethod": [ "Post" ],
+      "DownstreamPathTemplate": "/api/surveys",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "poll-service",
+          "Port": 8080
+        }
+      ],
+      "RateLimitOptions": {
+        "ClientWhitelist": [],
+        "EnableRateLimiting": true,
+        "Period": "5s",
+        "PeriodTimespan": 5,
+        "Limit": 10,
+        "QuotaExceededMessage": "Too Many Requests (Ocelot Rate Limit)",
+        "HttpStatusCode": 429
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/gateway/surveys/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Delete" ],
+      "DownstreamPathTemplate": "/api/surveys/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "poll-service",
+          "Port": 8080
+        }
+      ]
+    },
+    {
+      "UpstreamPathTemplate": "/gateway/votes",
+      "UpstreamHttpMethod": [ "Post" ],
+      "DownstreamPathTemplate": "/api/votes",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "vote-service",
+          "Port": 8080
+        }
+      ],
+      "RateLimitOptions": {
+        "ClientWhitelist": [],
+        "EnableRateLimiting": true,
+        "Period": "5s",
+        "PeriodTimespan": 5,
+        "Limit": 15,
+        "QuotaExceededMessage": "Too Many Requests (Ocelot Rate Limit)",
+        "HttpStatusCode": 429
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/gateway/votes/{everything}",
+      "UpstreamHttpMethod": [ "Get", "Delete" ],
+      "DownstreamPathTemplate": "/api/votes/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "vote-service",
+          "Port": 8080
+        }
+      ]
+    }
+  ],
+  "GlobalConfiguration": {
+    "BaseUrl": "http://localhost:9999"
+  }
+}
