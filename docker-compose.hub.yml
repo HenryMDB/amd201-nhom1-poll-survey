@@ -1,0 +1,36 @@
+services:
+  poll-service:
+    image: henrymdb/amd201-poll-service:latest
+    container_name: amd201-poll-service
+    restart: unless-stopped
+    volumes:
+      - ./docker-data/poll:/app/data
+    networks:
+      - pollnet
+
+  vote-service:
+    image: henrymdb/amd201-vote-service:latest
+    container_name: amd201-vote-service
+    restart: unless-stopped
+    volumes:
+      - ./docker-data/vote:/app/data
+    networks:
+      - pollnet
+
+  ocelot-gateway:
+    image: henrymdb/amd201-ocelot-gateway:latest
+    container_name: amd201-ocelot-gateway
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+    ports:
+      - "9999:8080"
+    depends_on:
+      - poll-service
+      - vote-service
+    networks:
+      - pollnet
+
+networks:
+  pollnet:
+    driver: bridge

@@ -58,22 +58,30 @@ Không cần cài SQL Server hay Docker — project dùng **SQLite** tự khởi
 
 ---
 
-## 3. Hướng dẫn Deploy trên Server Linux / Surface Pro 4 (Docker + Cloudflare Tunnel)
+## 3. Hướng dẫn Deploy trên Server Linux / Surface Pro 4 (Docker Hub + Cloudflare Tunnel)
 
-1. Kéo code về server:
-   ```bash
-   git clone https://github.com/HenryMDB/amd201-nhom1-poll-survey.git
-   cd amd201-nhom1-poll-survey
-   ```
-2. Build và chạy toàn bộ cụm Microservices bằng 1 lệnh:
-   ```bash
-   docker compose up -d --build
-   ```
-   - Chỉ duy nhất **`OcelotGateway`** mở cổng `9999` ra host (`PollService` và `VoteService` chạy kín trong mạng nội bộ Docker `pollnet`).
-   - Dữ liệu SQLite được lưu bền vững tại `./docker-data/poll/poll.db` và `./docker-data/vote/vote.db`.
-3. Trên **Cloudflare Zero Trust → Tunnels**, trỏ Public Hostname (ví dụ `nhom1.ten-mien.qzz.io`) về **`http://localhost:9999`**.
-4. Mỗi lần nhóm cập nhật code mới trên GitHub, chỉ cần chạy trên server:
-   ```bash
-   git pull
-   docker compose up -d --build
-   ```
+### Cách 1 (Khuyên dùng — chuẩn workflow Docker Hub, KHÔNG cần build trên Surface)
+Mỗi khi nhóm push code lên nhánh `main`, **GitHub Actions** tự động build và push 3 image lên Docker Hub:
+- `henrymdb/amd201-poll-service:latest`
+- `henrymdb/amd201-vote-service:latest`
+- `henrymdb/amd201-ocelot-gateway:latest`
+
+Trên Surface Pro 4 (hoặc bất kỳ máy nào khác), chỉ cần tải về và chạy:
+```bash
+git clone https://github.com/HenryMDB/amd201-nhom1-poll-survey.git
+cd amd201-nhom1-poll-survey
+docker compose -f docker-compose.hub.yml pull
+docker compose -f docker-compose.hub.yml up -d
+```
+Mỗi lần có bản cập nhật mới từ GitHub Actions, chỉ cần chạy lại 2 lệnh `pull` và `up -d` trên (mất 5 giây).
+
+### Cách 2 (Build trực tiếp từ source trên server)
+```bash
+git pull
+docker compose up -d --build
+```
+
+### Mở ra Internet qua Cloudflare Tunnel
+- Chỉ duy nhất **`OcelotGateway`** mở cổng `9999` ra host (`PollService` và `VoteService` chạy kín trong mạng nội bộ Docker `pollnet`).
+- Dữ liệu SQLite được lưu bền vững tại `./docker-data/poll/poll.db` và `./docker-data/vote/vote.db`.
+- Trên **Cloudflare Zero Trust → Tunnels**, trỏ Public Hostname (ví dụ `nhom1.ten-mien.qzz.io`) về **`http://localhost:9999`**.
