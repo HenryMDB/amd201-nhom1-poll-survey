@@ -58,7 +58,7 @@ Không cần cài SQL Server hay Docker — project dùng **SQLite** tự khởi
 
 ---
 
-## 3. Quy trình CI/CD tự động (Test → Build → Docker Hub) & Deploy lên Surface Pro 4
+## 3. Quy trình CI/CD & Chạy bằng Docker
 
 ```text
 Git Push / Pull Request ──► GitHub Actions (dotnet build + dotnet test)
@@ -68,33 +68,17 @@ Git Push / Pull Request ──► GitHub Actions (dotnet build + dotnet test)
                                     │
                                     ▼
                                Docker Hub (henrymdb/amd201-*)
-                                    │ (docker compose pull && up -d)
-                                    ▼
-                          Surface Pro 4 (Other PC)
-                                    │
-                                    ▼
-                 Cloudflare Tunnel (https://amd201.henrymdb.qzz.io)
 ```
 
-### Cách 1 (Khuyên dùng — chuẩn workflow Docker Hub, KHÔNG cần build trên Surface)
-Mỗi khi nhóm push/merge code vào nhánh `main`:
-1. **GitHub Actions** tự chạy Unit Test (`PollSurvey.Tests`). Nếu test đạt, tự build và push 3 image lên Docker Hub:
-   - `henrymdb/amd201-poll-service:latest`
-   - `henrymdb/amd201-vote-service:latest`
-   - `henrymdb/amd201-ocelot-gateway:latest`
-2. Trên **Surface Pro 4**, kéo bản mới về chạy:
+### Chạy nhanh từ Docker Hub (không cần build lại)
 ```bash
 docker compose -f docker-compose.hub.yml pull
 docker compose -f docker-compose.hub.yml up -d
 ```
 
-### Cách 2 (Build trực tiếp từ source trên server)
+### Hoặc build trực tiếp từ mã nguồn
 ```bash
-git pull
 docker compose up -d --build
 ```
 
-### Mở ra Internet qua Cloudflare Tunnel
-- Chỉ duy nhất **`OcelotGateway`** mở cổng `9999` ra host (`PollService` và `VoteService` chạy kín trong mạng nội bộ Docker `pollnet`).
-- Dữ liệu SQLite được lưu bền vững tại `./docker-data/poll/poll.db` và `./docker-data/vote/vote.db`.
-- Trên **Cloudflare Zero Trust → Tunnels**, trỏ Public Hostname (ví dụ `nhom1.ten-mien.qzz.io`) về **`http://localhost:9999`**.
+Sau khi chạy, truy cập hệ thống tại `http://localhost:9999` (chỉ duy nhất `OcelotGateway` mở cổng `9999`; `PollService` và `VoteService` chạy kín trong mạng nội bộ Docker `pollnet`).
