@@ -58,22 +58,35 @@ Không cần cài SQL Server hay Docker — project dùng **SQLite** tự khởi
 
 ---
 
-## 3. Hướng dẫn Deploy trên Server Linux / Surface Pro 4 (Docker Hub + Cloudflare Tunnel)
+## 3. Quy trình CI/CD tự động (Test → Build → Docker Hub) & Deploy lên Surface Pro 4
+
+```text
+Git Push / Pull Request ──► GitHub Actions (dotnet build + dotnet test)
+                                    │ (khi Merge vào main & Test PASS)
+                                    ▼
+                        GitHub Actions (Build & Push 3 Docker Images)
+                                    │
+                                    ▼
+                               Docker Hub (henrymdb/amd201-*)
+                                    │ (docker compose pull && up -d)
+                                    ▼
+                          Surface Pro 4 (Other PC)
+                                    │
+                                    ▼
+                 Cloudflare Tunnel (https://amd201.henrymdb.qzz.io)
+```
 
 ### Cách 1 (Khuyên dùng — chuẩn workflow Docker Hub, KHÔNG cần build trên Surface)
-Mỗi khi nhóm push code lên nhánh `main`, **GitHub Actions** tự động build và push 3 image lên Docker Hub:
-- `henrymdb/amd201-poll-service:latest`
-- `henrymdb/amd201-vote-service:latest`
-- `henrymdb/amd201-ocelot-gateway:latest`
-
-Trên Surface Pro 4 (hoặc bất kỳ máy nào khác), chỉ cần tải về và chạy:
+Mỗi khi nhóm push/merge code vào nhánh `main`:
+1. **GitHub Actions** tự chạy Unit Test (`PollSurvey.Tests`). Nếu test đạt, tự build và push 3 image lên Docker Hub:
+   - `henrymdb/amd201-poll-service:latest`
+   - `henrymdb/amd201-vote-service:latest`
+   - `henrymdb/amd201-ocelot-gateway:latest`
+2. Trên **Surface Pro 4**, kéo bản mới về chạy:
 ```bash
-git clone https://github.com/HenryMDB/amd201-nhom1-poll-survey.git
-cd amd201-nhom1-poll-survey
 docker compose -f docker-compose.hub.yml pull
 docker compose -f docker-compose.hub.yml up -d
 ```
-Mỗi lần có bản cập nhật mới từ GitHub Actions, chỉ cần chạy lại 2 lệnh `pull` và `up -d` trên (mất 5 giây).
 
 ### Cách 2 (Build trực tiếp từ source trên server)
 ```bash

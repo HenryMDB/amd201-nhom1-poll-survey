@@ -1,12 +1,40 @@
-name: Build & Push Docker Images to Docker Hub
+name: CI/CD — Test, Build & Push Docker Images
 
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
+  # Giai đoạn 1 (CI): Tự động build & chạy Unit Test trên mọi Pull Request và Push
+  test:
+    name: Build & Unit Test (.NET 8)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore PollSurvey.sln
+
+      - name: Build solution
+        run: dotnet build PollSurvey.sln --configuration Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test PollSurvey.sln --configuration Release --no-build --verbosity normal
+
+  # Giai đoạn 2 (CD): Chỉ build & push Docker Hub khi push/merge vào main VÀ bước test đã PASS
   build-and-push:
+    name: Build & Push ${{ matrix.name }}
+    needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
